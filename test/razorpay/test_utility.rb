@@ -82,6 +82,38 @@ module Razorpay
       end
     end
 
+    def test_webhook_signature_empty_secret_fails_closed
+      # An empty webhook secret (e.g. a webhook configured without a secret)
+      # must fail closed, not verify against a publicly-known empty HMAC key.
+      webhook_body = fixture_file('fake_payment_authorized_webhook')
+      signature = 'dda9ca344c56ccbd90167b1be0fd99dfa92fe2b827020f27e2a46024e31c7c99'
+
+      assert_raises(SecurityError) do
+        Razorpay::Utility.verify_webhook_signature(webhook_body, signature, '')
+      end
+
+      assert_raises(SecurityError) do
+        Razorpay::Utility.verify_webhook_signature(webhook_body, signature, nil)
+      end
+    end
+
+    def test_payment_signature_empty_secret_fails_closed
+      # If the SDK was set up with an empty key secret, verification must fail
+      # closed rather than accept a signature forged with the empty key.
+      Razorpay.setup('key_id', '')
+      payment_response = {
+        razorpay_order_id: 'fake_other_id',
+        razorpay_payment_id: 'fake_payment_id',
+        razorpay_signature: '965ee2de4c5c4e6f006fb0a5a1736d992e5d4d52f9fe10b98c9b97ee169ebe18'
+      }
+
+      assert_raises(SecurityError) do
+        Razorpay::Utility.verify_payment_signature(payment_response)
+      end
+    ensure
+      Razorpay.setup('key_id', 'key_secret')
+    end
+
     def test_generate_onboarding_signature
       secret = "EnLs21M47BllR3X8PSFtjtbd"
       timestamp = Time.now.to_i
