@@ -35,6 +35,13 @@ module Razorpay
       private
 
       def verify_signature(data, signature, secret)
+        # Fail closed on a missing/empty secret. An empty HMAC key is public
+        # knowledge, so verifying against it would let an attacker forge a
+        # signature for any payload (fail-open). Reject before computing it.
+        if secret.nil? || secret.to_s.empty?
+          raise SecurityError, 'Signature verification secret must not be empty'
+        end
+
         expected_signature = OpenSSL::HMAC.hexdigest('SHA256', secret, data)
         verified = secure_compare(expected_signature, signature)
 
