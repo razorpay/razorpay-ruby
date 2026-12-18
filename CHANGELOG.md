@@ -4,6 +4,13 @@ Changelog for Razorpay-Ruby SDK.
 
 ## Unreleased
 
+## [3.2.5] - 2026-12-18
+
+fix: Security fix for signature verification
+* `verify_payment_signature`, `verify_payment_link_signature` and `verify_webhook_signature` now raise `SecurityError` when the secret is `nil` or empty, instead of verifying against an empty HMAC key
+
+chore: Move CI to v4 of the GitHub artifact actions so the build and publish jobs run again
+
 ## [3.2.4] - 2026-06-08
 
 fix: Security fix for AES-GCM onboarding signature
