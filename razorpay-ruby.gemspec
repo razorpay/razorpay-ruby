@@ -29,9 +29,9 @@ Gem::Specification.new do |spec|
     # older version for 1.9.3
     spec.add_development_dependency 'simplecov-cobertura'
     spec.add_development_dependency 'rubocop', '~> 0.49'
-    spec.add_development_dependency 'webmock', '~> 3.0'
+    spec.add_development_dependency 'webmock', '~> 5.1'
   else
     # Webmock 3.0 does not support Ruby 1.9.3
-    spec.add_development_dependency 'webmock', '~> 2.3'
+    spec.add_development_dependency 'webmock', '~> 5.1'
   end
 end
